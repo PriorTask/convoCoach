@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ConvoCoach Chat</title>
+    <style>
+        #chat-box { height: 400px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; }
+        #message-input { width: 80%; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>ConvoCoach Chat</h1>
+    <div id="chat-box"></div>
+    <input type="text" id="message-input" placeholder="Type your message...">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const userId = "user_" + Math.random().toString(36).substr(2, 9); // Unique user ID
+        const ws = new WebSocket(`ws://localhost:8000/ws/chat/${userId}`);
+        
+        ws.onopen = () => console.log("Connected to WebSocket");
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            const chatBox = document.getElementById("chat-box");
+            const messageDiv = document.createElement("div");
+            messageDiv.textContent = `${data.sender}: ${data.message}`;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+        ws.onclose = () => console.log("WebSocket closed");
+
+        function sendMessage() {
+            const input = document.getElementById("message-input");
+            const message = input.value;
+            if (message) {
+                ws.send(JSON.stringify({ text: message }));
+                input.value = "";
+            }
+        }
+
+        document.getElementById("message-input").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>

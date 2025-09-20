@@ -1,0 +1,8 @@
+sentence-transformers
+transformers
+scikit-learn
+pandas
+fastapi
+uvicorn
+streamlit
+joblib
